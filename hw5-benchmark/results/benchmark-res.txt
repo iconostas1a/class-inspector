@@ -1,0 +1,5 @@
+Benchmark                          Mode  Cnt  Score   Error  Units
+StudentBenchmark.directCall        avgt   10  0,914 ± 0,032  ns/op
+StudentBenchmark.lambdaCall        avgt   10  1,272 ± 0,021  ns/op
+StudentBenchmark.methodHandleCall  avgt   10  4,554 ± 0,186  ns/op
+StudentBenchmark.reflectionCall    avgt   10  8,741 ± 0,146  ns/op
