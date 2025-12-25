@@ -103,7 +103,7 @@ public class ObjectGenerator {
             @SuppressWarnings("unchecked")
             T object = (T) minArgsConstructor.newInstance(args);
             return object;
-        } catch (Exception e) {
+        } catch (ReflectiveOperationException | SecurityException | IllegalArgumentException e) {
             return null;
         }
     }
