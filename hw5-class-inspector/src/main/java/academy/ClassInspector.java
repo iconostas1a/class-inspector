@@ -2,8 +2,8 @@ package academy;
 
 import academy.inspector.Analyzer;
 import academy.inspector.InspectResult;
-import academy.output.Output;
 import academy.output.JsonOutput;
+import academy.output.Output;
 import academy.output.TextOutput;
 import java.util.IdentityHashMap;
 
