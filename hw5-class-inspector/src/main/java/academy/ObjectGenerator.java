@@ -73,36 +73,35 @@ public class ObjectGenerator {
 
     private static <T> T createObject(Class<T> clazz, int depth, IdentityHashMap<Object, Boolean> seen) {
         try {
-            try {
-                Constructor<T> constructor = clazz.getDeclaredConstructor();
-                constructor.setAccessible(true);
-                return constructor.newInstance();
-            } catch (NoSuchMethodException e) {
-                //
-            }
-            Constructor<?>[] constructors = clazz.getDeclaredConstructors();
-            if (constructors.length == 0) {
-                return null;
-            }
-            Constructor<?> minArgsConstructor = Arrays.stream(constructors)
+            Constructor<T> ctor = clazz.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            return ctor.newInstance();
+        } catch (NoSuchMethodException e) {
+        } catch (ReflectiveOperationException | SecurityException e) {
+            return null;
+        }
+
+        try {
+            Constructor<?>[] ctors = clazz.getDeclaredConstructors();
+            if (ctors.length == 0) return null;
+
+            Constructor<?> minArgs = Arrays.stream(ctors)
                     .min(Comparator.comparingInt(Constructor::getParameterCount))
                     .orElse(null);
+            if (minArgs == null) return null;
 
-            if (minArgsConstructor == null) {
-                return null;
-            }
+            minArgs.setAccessible(true);
 
-            minArgsConstructor.setAccessible(true);
-            Type[] paramTypes = minArgsConstructor.getGenericParameterTypes();
+            Type[] paramTypes = minArgs.getGenericParameterTypes();
             Object[] args = new Object[paramTypes.length];
-
             for (int i = 0; i < paramTypes.length; i++) {
                 args[i] = valueForType(paramTypes[i], depth + 1, seen);
             }
 
             @SuppressWarnings("unchecked")
-            T object = (T) minArgsConstructor.newInstance(args);
-            return object;
+            T obj = (T) minArgs.newInstance(args);
+            return obj;
+
         } catch (ReflectiveOperationException | SecurityException | IllegalArgumentException e) {
             return null;
         }
