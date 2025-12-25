@@ -77,7 +77,7 @@ public class ObjectGenerator {
                 Constructor<T> constructor = clazz.getDeclaredConstructor();
                 constructor.setAccessible(true);
                 return constructor.newInstance();
-            } catch (NoSuchMethodException e) {
+            } catch (NoSuchMethodException _) {
             }
             Constructor<?>[] constructors = clazz.getDeclaredConstructors();
             if (constructors.length == 0) {
