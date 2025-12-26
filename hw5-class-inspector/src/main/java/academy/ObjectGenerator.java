@@ -72,25 +72,30 @@ public class ObjectGenerator {
     }
 
     private static <T> T createObject(Class<T> clazz, int depth, IdentityHashMap<Object, Boolean> seen) {
-        try {
-            Constructor<T> ctor = clazz.getDeclaredConstructor();
-            ctor.setAccessible(true);
-            return ctor.newInstance();
-        } catch (NoSuchMethodException e) {
-            //
-        } catch (ReflectiveOperationException | SecurityException e) {
-            return null;
+        Constructor<?> noArgConstructor = Arrays.stream(clazz.getDeclaredConstructors())
+                .filter(c -> c.getParameterCount() == 0)
+                .findFirst()
+                .orElse(null);
+        if (noArgConstructor != null) {
+            try {
+                noArgConstructor.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                T obj = (T) noArgConstructor.newInstance();
+                return obj;
+            } catch (ReflectiveOperationException | SecurityException e) {
+                return null;
+            }
         }
 
+        Constructor<?>[] constructors = clazz.getDeclaredConstructors();
+        if (constructors.length == 0) return null;
+
+        Constructor<?> minArgs = Arrays.stream(constructors)
+                .min(Comparator.comparingInt(Constructor::getParameterCount))
+                .orElse(null);
+        if (minArgs == null) return null;
+
         try {
-            Constructor<?>[] ctors = clazz.getDeclaredConstructors();
-            if (ctors.length == 0) return null;
-
-            Constructor<?> minArgs = Arrays.stream(ctors)
-                    .min(Comparator.comparingInt(Constructor::getParameterCount))
-                    .orElse(null);
-            if (minArgs == null) return null;
-
             minArgs.setAccessible(true);
 
             Type[] paramTypes = minArgs.getGenericParameterTypes();
@@ -102,7 +107,6 @@ public class ObjectGenerator {
             @SuppressWarnings("unchecked")
             T obj = (T) minArgs.newInstance(args);
             return obj;
-
         } catch (ReflectiveOperationException | SecurityException | IllegalArgumentException e) {
             return null;
         }
