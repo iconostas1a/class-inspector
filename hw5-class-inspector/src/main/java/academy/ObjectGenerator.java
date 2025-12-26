@@ -77,6 +77,7 @@ public class ObjectGenerator {
             ctor.setAccessible(true);
             return ctor.newInstance();
         } catch (NoSuchMethodException e) {
+            //
         } catch (ReflectiveOperationException | SecurityException e) {
             return null;
         }

@@ -2,7 +2,7 @@ package academy.output;
 
 import academy.inspector.InspectResult;
 
-public abstract class AbstractOutput implements Output {
+abstract class AbstractOutput implements Output {
     @Override
     public abstract String format(InspectResult inspectResult);
 
